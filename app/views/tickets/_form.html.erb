@@ -1,9 +1,11 @@
+<%# Ticket form partial / Version 1.1 - 14/11/2026 - Lucas Andrade %>
+<%# used by both new and edit pages. dropdowns come from the lists in the Ticket model so you cant pick something the validations dont accept %>
 <%= form_with(model: ticket) do |form| %>
+  <%# if the ticket breaks a rule show whats wrong in a red box on top %>
   <% if ticket.errors.any? %>
-    <div style="color: red">
-      <h2><%= pluralize(ticket.errors.count, "error") %> prohibited this ticket from being saved:</h2>
-
-      <ul>
+    <div class="alert alert-danger">
+      <h2 class="h6"><%= pluralize(ticket.errors.count, "error") %> stopped this ticket from being saved:</h2>
+      <ul class="mb-0">
         <% ticket.errors.each do |error| %>
           <li><%= error.full_message %></li>
         <% end %>
@@ -11,42 +13,45 @@
     </div>
   <% end %>
 
-  <div>
-    <%= form.label :title, style: "display: block" %>
-    <%= form.text_field :title %>
+  <div class="mb-3">
+    <%= form.label :title, class: "form-label" %>
+    <%= form.text_field :title, class: "form-control", maxlength: 100 %>
   </div>
 
-  <div>
-    <%= form.label :description, style: "display: block" %>
-    <%= form.textarea :description %>
+  <div class="mb-3">
+    <%= form.label :description, class: "form-label" %>
+    <%= form.text_area :description, class: "form-control", rows: 4 %>
   </div>
 
-  <div>
-    <%= form.label :ticket_type, style: "display: block" %>
-    <%= form.text_field :ticket_type %>
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <%= form.label :ticket_type, "Type", class: "form-label" %>
+      <%# saved in lowercase but shown with a capital letter %>
+      <%= form.select :ticket_type, Ticket::TICKET_TYPES.map { |type| [ type.capitalize, type ] }, { prompt: "Choose a type" }, class: "form-select" %>
+    </div>
+    <div class="col-md-6 mb-3">
+      <%= form.label :department, class: "form-label" %>
+      <%= form.select :department, Ticket::DEPARTMENTS, { prompt: "Choose a department" }, class: "form-select" %>
+    </div>
   </div>
 
-  <div>
-    <%= form.label :department, style: "display: block" %>
-    <%= form.text_field :department %>
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <%= form.label :category, class: "form-label" %>
+      <%= form.text_field :category, class: "form-control" %>
+    </div>
+    <div class="col-md-6 mb-3">
+      <%= form.label :severity, class: "form-label" %>
+      <%= form.select :severity, Ticket::SEVERITIES, { prompt: "Choose a severity" }, class: "form-select" %>
+    </div>
   </div>
 
-  <div>
-    <%= form.label :category, style: "display: block" %>
-    <%= form.text_field :category %>
+  <div class="mb-3">
+    <%= form.label :status, class: "form-label" %>
+    <%# no prompt here so new tickets just start as Open (first one in the list) %>
+    <%= form.select :status, Ticket::STATUSES, {}, class: "form-select" %>
   </div>
 
-  <div>
-    <%= form.label :severity, style: "display: block" %>
-    <%= form.text_field :severity %>
-  </div>
-
-  <div>
-    <%= form.label :status, style: "display: block" %>
-    <%= form.text_field :status %>
-  </div>
-
-  <div>
-    <%= form.submit %>
-  </div>
+  <%= form.submit class: "btn btn-primary" %>
+  
 <% end %>

@@ -33,6 +33,7 @@
     <%= render "layouts/navbar" %>
     <%# Every page's content goes inside a Bootstrap container so it's centred with margins. %>
     <main class="container py-4">
+      <%= render "layouts/flash" %>
       <%= yield %>
     </main>
   </body>

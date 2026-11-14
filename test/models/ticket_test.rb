@@ -8,7 +8,6 @@
 require "test_helper"
 
 class TicketTest < ActiveSupport::TestCase
-
   # I start every test from a valid sample ticket and change one thing
   setup do
     @ticket = tickets(:one)
@@ -43,33 +42,26 @@ class TicketTest < ActiveSupport::TestCase
     @ticket.description = ""
     assert_not @ticket.valid?
     assert @ticket.errors[:description].any?
-
   end
 
 
 
   test "ticket type must be request or escalation" do
-
     @ticket.ticket_type = "complaint"
     assert_not @ticket.valid?
     assert @ticket.errors[:ticket_type].any?
-
   end
 
   test "department must be one of the five departments"  do
     @ticket.department = "Marketing"
     assert_not @ticket.valid?
     assert @ticket.errors[:department].any?
-
   end
 
   test "category is required" do
-
     @ticket.category = ""
     assert_not @ticket.valid?
     assert @ticket.errors[:category].any?
-
-
   end
 
   test "severity must be Low, Normal, High or Critical" do
@@ -78,17 +70,12 @@ class TicketTest < ActiveSupport::TestCase
     @ticket.severity = "Urgent"
     assert_not @ticket.valid?
     assert @ticket.errors[:severity].any?
-
   end
 
 
   test "status must be one of the five ticket statuses" do
-
     @ticket.status = "Closed"
     assert_not @ticket.valid?
     assert @ticket.errors[:status].any?
-
   end
-
-  
 end

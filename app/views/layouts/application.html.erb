@@ -1,3 +1,5 @@
+<%# Application layout / Version 1.0 - 14/11/2026 - Lucas Andrade %>
+<%# This is the frame around every page so Bootstrap is loaded here once for the whole app. %>
 <!DOCTYPE html>
 <html>
   <head>
@@ -18,12 +20,19 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
+    <%# Bootstrap styles and scripts from the CDN, loaded before my own stylesheet so I can override them later. %>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" defer></script>
+
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
   <body>
-    <%= yield %>
+    <%# Every page's content goes inside a Bootstrap container so it's centred with margins. %>
+    <main class="container py-4">
+      <%= yield %>
+    </main>
   </body>
 </html>

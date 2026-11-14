@@ -1,19 +1,21 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+# Sample tickets the tests load before each run.
+# I replaced the scaffold's "MyString" placeholders with realistic values
+# because a ticket needs department, severity, type and status to be saved
 
 one:
-  title: MyString
-  description: MyText
-  ticket_type: MyString
-  department: MyString
-  category: MyString
-  severity: MyString
-  status: MyString
+  title: Laptop will not turn on
+  description: My work laptop shows a black screen since this morning's update.
+  ticket_type: request
+  department: IT
+  category: Hardware
+  severity: High
+  status: Open
 
 two:
-  title: MyString
-  description: MyText
-  ticket_type: MyString
-  department: MyString
-  category: MyString
-  severity: MyString
-  status: MyString
+  title: Overtime missing from October payslip
+  description: The overtime I worked on 20 October is not on my payslip.
+  ticket_type: escalation
+  department: Finance
+  category: Payroll
+  severity: Normal
+  status: In progress

@@ -5,6 +5,9 @@
 # the rules below stop incomplete or misspelled tickets being saved
 
 class Ticket < ApplicationRecord
+  # every new ticket starts as Open, status only changes after its created
+  attribute :status, :string, default: "Open"
+
   # The allowed values are kept in one place so the form and the
   # deadline calculation can reuse the same lists later
 

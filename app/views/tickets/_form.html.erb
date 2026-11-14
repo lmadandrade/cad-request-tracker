@@ -1,4 +1,4 @@
-<%# Ticket form partial / Version 1.1 - 14/11/2026 - Lucas Andrade %>
+<%# Ticket form partial / Version 1.2 - 14/11/2026 - Lucas Andrade %>
 <%# used by both new and edit pages. dropdowns come from the lists in the Ticket model so you cant pick something the validations dont accept %>
 <%= form_with(model: ticket) do |form| %>
   <%# if the ticket breaks a rule show whats wrong in a red box on top %>
@@ -46,12 +46,13 @@
     </div>
   </div>
 
-  <div class="mb-3">
-    <%= form.label :status, class: "form-label" %>
-    <%# no prompt here so new tickets just start as Open (first one in the list) %>
-    <%= form.select :status, Ticket::STATUSES, {}, class: "form-select" %>
-  </div>
+  <%# status only shows when editing, new tickets are always Open (set in the model) %>
+  <% if ticket.persisted? %>
+    <div class="mb-3">
+      <%= form.label :status, class: "form-label" %>
+      <%= form.select :status, Ticket::STATUSES, {}, class: "form-select" %>
+    </div>
+  <% end %>
 
   <%= form.submit class: "btn btn-primary" %>
-  
 <% end %>

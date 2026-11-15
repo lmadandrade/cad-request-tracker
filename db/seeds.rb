@@ -1,9 +1,26 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
+# Demo tickets
+# Version 1.0 - 15/11/2026 - Lucas Andrade
 #
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+# made up tickets so the app has something realistic to show in the demo
+# covers every department, severity and status so all the badge colours show up
+# load them with: bin/rails db:seed
+
+demo_tickets = [
+  { title: "Laptop wont turn on", description: "My work laptop shows a black screen since this morning, tried charging it overnight.", ticket_type: "request", department: "IT", category: "Hardware", severity: "High", status: "Open" },
+  { title: "No access to the shared drive", description: "Started in the team last week and still cant open the Finance shared folder.", ticket_type: "request", department: "IT", category: "Access", severity: "Normal", status: "In progress" },
+  { title: "Overtime missing from payslip", description: "My October overtime (6 hours) isnt on this months payslip.", ticket_type: "escalation", department: "HR", category: "Payroll", severity: "High", status: "Needs info" },
+  { title: "Annual leave balance looks wrong", description: "The HR portal shows 12 days left but I think it should be 15.", ticket_type: "request", department: "HR", category: "Leave", severity: "Low", status: "Resolved" },
+  { title: "Expense claim rejected twice", description: "Client dinner receipt keeps getting rejected, the amount is under the limit.", ticket_type: "escalation", department: "Finance", category: "Expenses", severity: "Normal", status: "Open" },
+  { title: "Supplier invoice overdue", description: "Our cleaning supplier says their September invoice still hasnt been paid.", ticket_type: "escalation", department: "Finance", category: "Invoices", severity: "Critical", status: "In progress" },
+  { title: "Air conditioning broken on floor 3", description: "Its really hot in the open plan area and people are moving desks.", ticket_type: "request", department: "Operations", category: "Facilities", severity: "Normal", status: "Open" },
+  { title: "Customer data sent to wrong email", description: "A report with customer names went to an external address by mistake.", ticket_type: "escalation", department: "Compliance", category: "Data protection", severity: "Critical", status: "Open" },
+  { title: "Request for a new parking policy", description: "Can we get a written policy for the staff car park, its first come first served right now.", ticket_type: "request", department: "Compliance", category: "Policy", severity: "Low", status: "Rejected" }
+]
+
+# find_or_create_by! only creates a ticket if theres none with that title yet
+# so running db:seed again doesnt make duplicates
+demo_tickets.each do |details|
+  Ticket.find_or_create_by!(title: details[:title]) do |ticket|
+    ticket.assign_attributes(details)
+  end
+end

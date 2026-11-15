@@ -1,11 +1,19 @@
+<%# New ticket page / Version 1.1 - 15/11/2026 - Lucas Andrade %>
+<%# where an employee raises a new ticket. the form is in the _form partial so new and edit share the same one %>
 <% content_for :title, "New ticket" %>
 
-<h1>New ticket</h1>
+<%# col-lg-8 stops the form stretching across a big screen, justify-content-center keeps it in the middle %>
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">
+        <h1 class="h4 mb-0">New ticket</h1>
+      </div>
+      <div class="card-body">
+        <%= render "form", ticket: @ticket %>
+      </div>
+    </div>
 
-<%= render "form", ticket: @ticket %>
-
-<br>
-
-<div>
-  <%= link_to "Back to tickets", tickets_path %>
+    <%= link_to "Back to tickets", tickets_path, class: "btn btn-outline-secondary mt-3" %>
+  </div>
 </div>

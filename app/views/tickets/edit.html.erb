@@ -1,12 +1,25 @@
-<% content_for :title, "Editing ticket" %>
+<%# Edit ticket page / Version 1.1 - 15/11/2026 - Lucas Andrade %>
+<%# same form as the new page, but filled in with the ticket you're changing %>
+<% content_for :title, "Editing #{@ticket.title}" %>
 
-<h1>Editing ticket</h1>
+<%# same centred width as the new page so both look the same %>
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card">
+      <%# shows which ticket you're editing so you dont change the wrong one %>
+      <div class="card-header">
+        <h1 class="h4 mb-0">Editing ticket</h1>
+        <small class="text-muted"><%= @ticket.title %></small>
+      </div>
+      <div class="card-body">
+        <%= render "form", ticket: @ticket %>
+      </div>
+    </div>
 
-<%= render "form", ticket: @ticket %>
-
-<br>
-
-<div>
-  <%= link_to "Show this ticket", @ticket %> |
-  <%= link_to "Back to tickets", tickets_path %>
+    <%# cancel goes back to the ticket without saving anything %>
+    <div class="d-flex gap-2 mt-3">
+      <%= link_to "Cancel", @ticket, class: "btn btn-outline-secondary" %>
+      <%= link_to "Back to tickets", tickets_path, class: "btn btn-outline-secondary" %>
+    </div>
+  </div>
 </div>

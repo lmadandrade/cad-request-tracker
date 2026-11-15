@@ -1,16 +1,16 @@
-<%# Flash messages partial / Version 1.0 - 14/11/2026 - Lucas Andrade %>
-<%# Shows the oneoff message the controller sends after an action like "Ticket was successfully created." %>
+<%# Flash messages partial / Version 1.1 - 15/11/2026 - Lucas Andrade %>
+<%# shows the one off message you get after doing something, like "Ticket was successfully created" %>
+<%# notice is good news so its green %>
 <% if notice %>
   <div class="alert alert-success alert-dismissible fade show" role="alert">
     <%= notice %>
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
   </div>
 <% end %>
-<%# Alerts are for problems, so they get the red style instead of green. %>
+<%# alert is for when something goes wrong so it gets red instead %>
 <% if alert %>
   <div class="alert alert-danger alert-dismissible fade show" role="alert">
     <%= alert %>
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
   </div>
-  
 <% end %>

@@ -1,9 +1,9 @@
-<%# Navbar partial / Version 1.0 - 14/11/2026 - Lucas Andrade %>
-<%# Top menu shown on every page. It lives in its own file so the layout stays short %>
+<%# Navbar partial / Version 1.1 - 15/11/2026 - Lucas Andrade %>
+<%# top menu on every page, kept in its own file so the layout doesnt get too long %>
 <nav class="navbar navbar-expand-md navbar-dark bg-dark">
   <div class="container">
     <%= link_to "Request Tracker", tickets_path, class: "navbar-brand" %>
-    <%# On small screens the links fold into a menu button, and Bootstrap's JavaScript opens and closes it. %>
+    <%# on a phone the links fold into a menu button, bootstrap js opens and closes it %>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
@@ -14,5 +14,4 @@
       </ul>
     </div>
   </div>
-  
 </nav>

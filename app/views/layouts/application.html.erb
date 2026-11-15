@@ -1,5 +1,5 @@
-<%# Application layout / Version 1.0 - 14/11/2026 - Lucas Andrade %>
-<%# This is the frame around every page so Bootstrap is loaded here once for the whole app. %>
+<%# Application layout / Version 1.1 - 15/11/2026 - Lucas Andrade %>
+<%# the frame around every page, bootstrap gets loaded here once so every page has it %>
 <!DOCTYPE html>
 <html>
   <head>
@@ -20,7 +20,7 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Bootstrap styles and scripts from the CDN, loaded before my own stylesheet so I can override them later. %>
+    <%# bootstrap css and js from the cdn, loaded before my own stylesheet so i can override stuff later if i need to %>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" defer></script>
 
@@ -31,7 +31,7 @@
 
   <body>
     <%= render "layouts/navbar" %>
-    <%# Every page's content goes inside a Bootstrap container so it's centred with margins. %>
+    <%# every page goes inside a bootstrap container so its centred with some space on the sides %>
     <main class="container py-4">
       <%= render "layouts/flash" %>
       <%= yield %>

@@ -1,37 +1,35 @@
-<div id="<%= dom_id ticket %>">
-  <div>
-    <strong>Title:</strong>
-    <%= ticket.title %>
+<%# Ticket details partial / Version 1.1 - 15/11/2026 - Lucas Andrade %>
+<%# all the info about one ticket inside a bootstrap card, the detail page renders this %>
+<div id="<%= dom_id ticket %>" class="card mb-3">
+  <%# title on the left, status badge on the right so you see where the ticket is straight away %>
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h1 class="h4 mb-0"><%= ticket.title %></h1>
+    <span class="<%= status_badge_class(ticket.status) %>"><%= ticket.status %></span>
   </div>
 
-  <div>
-    <strong>Description:</strong>
-    <%= ticket.description %>
-  </div>
+  <div class="card-body">
+    <p class="card-text"><%= ticket.description %></p>
 
-  <div>
-    <strong>Ticket type:</strong>
-    <%= ticket.ticket_type %>
-  </div>
+    <%# label on the left, value on the right. on a phone they stack on top of each other %>
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Type</dt>
+      <dd class="col-sm-9"><%= ticket.ticket_type.capitalize %></dd>
 
-  <div>
-    <strong>Department:</strong>
-    <%= ticket.department %>
-  </div>
+      <dt class="col-sm-3">Department</dt>
+      <dd class="col-sm-9"><%= ticket.department %></dd>
 
-  <div>
-    <strong>Category:</strong>
-    <%= ticket.category %>
-  </div>
+      <dt class="col-sm-3">Category</dt>
+      <dd class="col-sm-9"><%= ticket.category %></dd>
 
-  <div>
-    <strong>Severity:</strong>
-    <%= ticket.severity %>
-  </div>
+      <dt class="col-sm-3">Severity</dt>
+      <dd class="col-sm-9"><span class="<%= severity_badge_class(ticket.severity) %>"><%= ticket.severity %></span></dd>
 
-  <div>
-    <strong>Status:</strong>
-    <%= ticket.status %>
-  </div>
+      <%# both dates are filled in by rails automatically %>
+      <dt class="col-sm-3">Raised</dt>
+      <dd class="col-sm-9"><%= ticket.created_at.strftime("%d/%m/%Y at %H:%M") %></dd>
 
+      <dt class="col-sm-3">Last updated</dt>
+      <dd class="col-sm-9 mb-0"><%= ticket.updated_at.strftime("%d/%m/%Y at %H:%M") %></dd>
+    </dl>
+  </div>
 </div>

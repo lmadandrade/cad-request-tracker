@@ -1,10 +1,12 @@
-
+<%# Ticket detail page / Version 1.1 - 15/11/2026 - Lucas Andrade %>
+<%# one ticket with all its details, plus buttons to edit it, delete it or go back to the list %>
+<% content_for :title, @ticket.title %>
 
 <%= render @ticket %>
 
-<div>
-  <%= link_to "Edit this ticket", edit_ticket_path(@ticket) %> |
-  <%= link_to "Back to tickets", tickets_path %>
-
-  <%= button_to "Destroy this ticket", @ticket, method: :delete %>
+<%# delete asks first so nobody loses a ticket by clicking the wrong button %>
+<div class="d-flex gap-2">
+  <%= link_to "Edit", edit_ticket_path(@ticket), class: "btn btn-primary" %>
+  <%= link_to "Back to tickets", tickets_path, class: "btn btn-outline-secondary" %>
+  <%= button_to "Delete", @ticket, method: :delete, class: "btn btn-outline-danger", form: { data: { turbo_confirm: "Delete this ticket? This cant be undone." } } %>
 </div>

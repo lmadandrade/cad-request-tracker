@@ -1,5 +1,5 @@
 # Ticket
-# Version 1.0 - 14/11/2026 - Lucas Andrade
+# Version 1.2 - 20/11/2026 - Lucas Andrade
 #
 # A ticket is a request or escalation an employee raises for a department
 # the rules below stop incomplete or misspelled tickets being saved
@@ -16,6 +16,9 @@ class Ticket < ApplicationRecord
   SEVERITIES = [ "Low", "Normal", "High", "Critical" ]
   STATUSES = [ "Open", "In progress", "Needs info", "Resolved", "Rejected" ]
 
+  # how many working hours each severity gets before the ticket is due (demo values for now)
+  HOURS_BY_SEVERITY = { "Critical" => 4, "High" => 8, "Normal" => 24, "Low" => 40 }
+
   # every ticket needs a short title and the details
 
   validates :title, presence: true, length: { maximum: 100 }
@@ -28,9 +31,16 @@ class Ticket < ApplicationRecord
   # these must match one of the lists above, so a typo is refused
   # an empty value isnt in the list either, so this makes them required
 
-
   validates :ticket_type, inclusion: { in: TICKET_TYPES }
   validates :department, inclusion: { in: DEPARTMENTS }
   validates :severity, inclusion: { in: SEVERITIES }
   validates :status, inclusion: { in: STATUSES }
+
+  # asks my deadline_clock gem when the ticket is due
+  # the clock starts when the ticket was created, so an unsaved ticket has no due date yet
+  def due_at
+    return nil if created_at.blank?
+
+    DeadlineClock.due_at(created_at, HOURS_BY_SEVERITY.fetch(severity))
+  end
 end

@@ -1,4 +1,4 @@
-<%# Ticket details partial / Version 1.1 - 15/11/2026 - Lucas Andrade %>
+<%# Ticket details partial / Version 1.2 - 20/11/2026 - Lucas Andrade %>
 <%# all the info about one ticket inside a bootstrap card, the detail page renders this %>
 <div id="<%= dom_id ticket %>" class="card mb-3">
   <%# title on the left, status badge on the right so you see where the ticket is straight away %>
@@ -27,6 +27,10 @@
       <%# both dates are filled in by rails automatically %>
       <dt class="col-sm-3">Raised</dt>
       <dd class="col-sm-9"><%= ticket.created_at.strftime("%d/%m/%Y at %H:%M") %></dd>
+
+      <%# worked out by my deadline_clock gem from the raised date and the severity %>
+      <dt class="col-sm-3">Due</dt>
+      <dd class="col-sm-9"><%= ticket.due_at.strftime("%d/%m/%Y at %H:%M") %></dd>
 
       <dt class="col-sm-3">Last updated</dt>
       <dd class="col-sm-9 mb-0"><%= ticket.updated_at.strftime("%d/%m/%Y at %H:%M") %></dd>

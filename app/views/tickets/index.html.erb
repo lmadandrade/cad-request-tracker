@@ -1,4 +1,4 @@
-<%# Ticket list page / Version 1.1 - 15/11/2026 - Lucas Andrade %>
+<%# Ticket list page / Version 1.2 - 20/11/2026 - Lucas Andrade %>
 <%# home page of the app, every ticket in a table with coloured badges so you can see whats urgent at a glance %>
 <% content_for :title, "Tickets" %>
 
@@ -23,6 +23,7 @@
           <th>Severity</th>
           <th>Status</th>
           <th>Raised</th>
+          <th>Due</th>
           <th></th>
         </tr>
       </thead>
@@ -38,6 +39,8 @@
             <td><span class="<%= status_badge_class(ticket.status) %>"><%= ticket.status %></span></td>
             <%# created_at is filled in by rails when the ticket is saved, shown as day/month/year %>
             <td><%= ticket.created_at.strftime("%d/%m/%Y") %></td>
+            <%# due date comes from my deadline_clock gem, it only counts working hours so the time matters too %>
+            <td><%= ticket.due_at.strftime("%d/%m/%Y %H:%M") %></td>
             <td class="text-end"><%= link_to "View", ticket, class: "btn btn-sm btn-outline-secondary" %></td>
           </tr>
         <% end %>

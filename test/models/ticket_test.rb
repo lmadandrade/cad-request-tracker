@@ -1,5 +1,5 @@
 # TicketTest
-# Version 1.1 - 14/11/2026 - Lucas Andrade
+# Version 1.2 - 20/11/2026 - Lucas Andrade
 #
 # Unit tests for the Ticket model. Each test breaks one field on a
 # valid ticket and checks the model refuses it, so bad data never
@@ -72,5 +72,32 @@ class TicketTest < ActiveSupport::TestCase
   # new tickets should always start as Open, nobody picks the status when creating one
   test "a new ticket starts as Open" do
     assert_equal "Open", Ticket.new.status
+  end
+
+  # due dates come from my deadline_clock gem (the clock starts when the ticket was created)
+  # all tests start on mon 23/11/2026 at 10:00
+  test "a Critical ticket created monday 10:00 is due monday 14:00" do
+    ticket = Ticket.new(severity: "Critical", created_at: Time.zone.local(2026, 11, 23, 10, 0))
+    assert_equal Time.zone.local(2026, 11, 23, 14, 0), ticket.due_at
+  end
+
+  test "a High ticket created monday 10:00 is due tuesday 10:00" do
+    ticket = Ticket.new(severity: "High", created_at: Time.zone.local(2026, 11, 23, 10, 0))
+    assert_equal Time.zone.local(2026, 11, 24, 10, 0), ticket.due_at
+  end
+
+  test "a Normal ticket created monday 10:00 is due thursday 10:00" do
+    ticket = Ticket.new(severity: "Normal", created_at: Time.zone.local(2026, 11, 23, 10, 0))
+    assert_equal Time.zone.local(2026, 11, 26, 10, 0), ticket.due_at
+  end
+
+  test "a Low ticket created monday 10:00 is due the next monday 10:00" do
+    ticket = Ticket.new(severity: "Low", created_at: Time.zone.local(2026, 11, 23, 10, 0))
+    assert_equal Time.zone.local(2026, 11, 30, 10, 0), ticket.due_at
+  end
+
+  # a ticket that isnt saved yet has no created_at, so no due date yet either
+  test "an unsaved ticket has no due date" do
+    assert_nil Ticket.new(severity: "Normal").due_at
   end
 end

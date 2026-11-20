@@ -21,7 +21,8 @@ module CadRequestTracker
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    # my app is used in ireland so working hours and times on screen are in dublin time
+    config.time_zone = "Dublin"
     # config.eager_load_paths << Rails.root.join("extras")
   end
 end

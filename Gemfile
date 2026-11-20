@@ -64,3 +64,6 @@ group :test do
   gem "capybara"
   gem "selenium-webdriver"
 end
+
+# my own gem that works out ticket due dates in working hours (lives in gems/deadline_clock)
+gem "deadline_clock", path: "gems/deadline_clock"

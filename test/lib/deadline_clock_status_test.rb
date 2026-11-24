@@ -14,7 +14,7 @@ class DeadlineClockStatusTest < ActiveSupport::TestCase
   end
 
   test "plenty of time left is on track" do
-    # tuesday 10:00, still 15 working hours left
+    # tuesday 10:00, still 16 working hours left
     now = Time.new(2026, 11, 24, 10, 0, 0, "+00:00")
     assert_equal "On track", DeadlineClock.status(@start, @hours, now)
   end

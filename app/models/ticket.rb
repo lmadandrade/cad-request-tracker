@@ -1,5 +1,5 @@
 # Ticket
-# Version 1.2 - 20/11/2026 - Lucas Andrade
+# Version 1.3 - 03/12/2026 - Lucas Andrade
 #
 # A ticket is a request or escalation an employee raises for a department
 # the rules below stop incomplete or misspelled tickets being saved
@@ -42,5 +42,17 @@ class Ticket < ApplicationRecord
     return nil if created_at.blank?
 
     DeadlineClock.due_at(created_at, HOURS_BY_SEVERITY.fetch(severity))
+  end
+
+  # how the deadline is going right now
+  # the pages use the real time, the tests pass in their own "now"
+  def deadline_status(now = Time.current)
+    return nil if created_at.blank?
+
+    # Paused is only a label for now, the due date doesnt move yet
+    return "Paused" if status == "Needs info"
+    return "Closed" if [ "Resolved", "Rejected" ].include?(status)
+
+    DeadlineClock.status(created_at, HOURS_BY_SEVERITY.fetch(severity), now)
   end
 end

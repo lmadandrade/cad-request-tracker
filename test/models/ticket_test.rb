@@ -1,5 +1,5 @@
 # TicketTest
-# Version 1.2 - 20/11/2026 - Lucas Andrade
+# Version 1.3 - 03/12/2026 - Lucas Andrade
 #
 # Unit tests for the Ticket model. Each test breaks one field on a
 # valid ticket and checks the model refuses it, so bad data never
@@ -99,5 +99,51 @@ class TicketTest < ActiveSupport::TestCase
   # a ticket that isnt saved yet has no created_at, so no due date yet either
   test "an unsaved ticket has no due date" do
     assert_nil Ticket.new(severity: "Normal").due_at
+  end
+
+  # deadline status of a ticket
+  # these use a Normal ticket from mon 23/11 10:00, so its due thu 26/11 10:00
+  # I pass in the "now" time so the result is the same whatever day I run them
+  def normal_ticket(status)
+    Ticket.new(severity: "Normal", status: status, created_at: Time.zone.local(2026, 11, 23, 10, 0))
+  end
+
+  test "an unsaved ticket has no deadline status" do
+    assert_nil Ticket.new(severity: "Normal").deadline_status
+  end
+
+  # waiting on the employee, so it shouldnt show as late
+  test "a ticket that needs info shows Paused" do
+    now = Time.zone.local(2026, 11, 27, 10, 0)
+    assert_equal "Paused", normal_ticket("Needs info").deadline_status(now)
+  end
+
+  # finished tickets dont have a running deadline anymore
+  test "a resolved ticket shows Closed" do
+    now = Time.zone.local(2026, 11, 27, 10, 0)
+    assert_equal "Closed", normal_ticket("Resolved").deadline_status(now)
+  end
+
+  test "a rejected ticket shows Closed" do
+    now = Time.zone.local(2026, 11, 27, 10, 0)
+    assert_equal "Closed", normal_ticket("Rejected").deadline_status(now)
+  end
+
+  # tue 10:00, still 16 working hours left
+  test "an open ticket with plenty of time is On track" do
+    now = Time.zone.local(2026, 11, 24, 10, 0)
+    assert_equal "On track", normal_ticket("Open").deadline_status(now)
+  end
+
+  # wed 15:00, only 3 working hours left (less than a quarter of 24)
+  test "a ticket close to its due time is At risk" do
+    now = Time.zone.local(2026, 11, 25, 15, 0)
+    assert_equal "At risk", normal_ticket("In progress").deadline_status(now)
+  end
+
+  # thu 11:00, one hour after it was due
+  test "a ticket past its due time is Overdue" do
+    now = Time.zone.local(2026, 11, 26, 11, 0)
+    assert_equal "Overdue", normal_ticket("In progress").deadline_status(now)
   end
 end

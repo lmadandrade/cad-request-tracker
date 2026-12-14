@@ -7,6 +7,8 @@
 class Ticket < ApplicationRecord
   # one line for every status change, deleted together with the ticket
   has_many :status_changes, dependent: :destroy
+  # the conversation on the ticket
+  has_many :messages, dependent: :destroy
 
   # every new ticket starts as Open, status only changes after its created
   attribute :status, :string, default: "Open"
@@ -82,6 +84,23 @@ class Ticket < ApplicationRecord
     return false if reason.blank?
 
     move_to("Rejected", from: "In progress", reason: reason)
+  end
+
+    def closed?
+    [ "Resolved", "Rejected" ].include?(status)
+  end
+
+  # moves to any status, the history gets written by the observer
+  # rejecting is the only one that needs a reason
+  def change_status(new_status, reason: nil)
+    return false if new_status == status
+    return false if new_status == "Rejected" && reason.blank?
+
+    old_status = status
+    return false unless update(status: new_status)
+
+    observers.each { |observer| observer.status_changed(self, old_status, reason) }
+    true
   end
 
   # Observer pattern: anything in this list gets told when the status changes

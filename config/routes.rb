@@ -1,6 +1,9 @@
 Rails.application.routes.draw do
     resources :tickets do
     # one address for each status button, they change data so they use patch
+    # replying adds a message to one ticket
+    resources :messages, only: :create
+
     member do
       patch :claim
       patch :ask_for_info

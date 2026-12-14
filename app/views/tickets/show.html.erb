@@ -8,6 +8,7 @@
 <div class="row g-3">
   <div class="col-lg-8">
     <%= render @ticket %>
+        <%= render "conversation" %>
 
     <%# one line for every status change, oldest first %>
     <% if @ticket.status_changes.any? %>

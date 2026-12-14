@@ -85,4 +85,12 @@ class TicketFlowTest < ActionDispatch::IntegrationTest
     get edit_ticket_path(tickets(:one))
     assert_select "select[name='ticket[status]']", false
   end
+
+  # ticket one is Open and ticket two is In progress
+  test "the list can be filtered by status" do
+    get tickets_path(status: "Open")
+
+    assert_select "td", tickets(:one).title
+    assert_select "td", { text: tickets(:two).title, count: 0 }
+  end
 end

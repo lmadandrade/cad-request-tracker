@@ -115,7 +115,7 @@ class TicketTest < ActiveSupport::TestCase
   # waiting on the employee, so it shouldnt show as late
   test "a ticket that needs info shows Paused" do
     now = Time.zone.local(2026, 11, 27, 10, 0)
-    assert_equal "Paused", normal_ticket("Needs info").deadline_status(now)
+    assert_equal "Paused", normal_ticket("Pending").deadline_status(now)
   end
 
   # finished tickets dont have a running deadline anymore
@@ -190,10 +190,10 @@ class TicketTest < ActiveSupport::TestCase
   test "a ticket in progress can ask for more information" do
     ticket = tickets(:two)
     assert ticket.ask_for_info
-    assert_equal "Needs info", ticket.reload.status
+    assert_equal "Pending", ticket.reload.status
   end
 
-  test "replying moves a Needs info ticket back to In progress" do
+  test "replying moves a Pending ticket back to In progress" do
     ticket = tickets(:two)
     ticket.ask_for_info
     assert ticket.reply

@@ -17,7 +17,7 @@ class Ticket < ApplicationRecord
   TICKET_TYPES = [ "request", "escalation" ]
   DEPARTMENTS = [ "IT", "HR", "Finance", "Operations", "Compliance" ]
   SEVERITIES = [ "Low", "Normal", "High", "Critical" ]
-  STATUSES = [ "Open", "In progress", "Needs info", "Resolved", "Rejected" ]
+  STATUSES = [ "Open", "In progress", "Pending", "Resolved", "Rejected" ]
 
   # how many working hours each severity gets before the ticket is due (demo values for now)
   HOURS_BY_SEVERITY = { "Critical" => 4, "High" => 8, "Normal" => 24, "Low" => 40 }
@@ -53,7 +53,7 @@ class Ticket < ApplicationRecord
     return nil if created_at.blank?
 
     # Paused is only a label for now, the due date doesnt move yet
-    return "Paused" if status == "Needs info"
+    return "Paused" if status == "Pending"
     return "Closed" if [ "Resolved", "Rejected" ].include?(status)
 
     DeadlineClock.status(created_at, HOURS_BY_SEVERITY.fetch(severity), now)
@@ -66,11 +66,11 @@ class Ticket < ApplicationRecord
   end
   # waiting on the employee, the deadline shows Paused meanwhile
   def ask_for_info
-    move_to("Needs info", from: "In progress")
+    move_to("Pending", from: "In progress")
   end
 
   def reply
-    move_to("In progress", from: "Needs info")
+    move_to("In progress", from: "Pending")
   end
 
   def resolve

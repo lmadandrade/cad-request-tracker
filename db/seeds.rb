@@ -8,7 +8,7 @@
 demo_tickets = [
   { title: "Laptop wont turn on", description: "My work laptop shows a black screen since this morning, tried charging it overnight.", ticket_type: "request", department: "IT", category: "Hardware", severity: "High", status: "Open" },
   { title: "No access to the shared drive", description: "Started in the team last week and still cant open the Finance shared folder.", ticket_type: "request", department: "IT", category: "Access", severity: "Normal", status: "In progress" },
-  { title: "Overtime missing from payslip", description: "My October overtime (6 hours) isnt on this months payslip.", ticket_type: "escalation", department: "HR", category: "Payroll", severity: "High", status: "Needs info" },
+  { title: "Overtime missing from payslip", description: "My October overtime (6 hours) isnt on this months payslip.", ticket_type: "escalation", department: "HR", category: "Payroll", severity: "High", status: "Pending" },
   { title: "Annual leave balance looks wrong", description: "The HR portal shows 12 days left but I think it should be 15.", ticket_type: "request", department: "HR", category: "Leave", severity: "Low", status: "Resolved" },
   { title: "Expense claim rejected twice", description: "Client dinner receipt keeps getting rejected, the amount is under the limit.", ticket_type: "escalation", department: "Finance", category: "Expenses", severity: "Normal", status: "Open" },
   { title: "Supplier invoice overdue", description: "Our cleaning supplier says their September invoice still hasnt been paid.", ticket_type: "escalation", department: "Finance", category: "Invoices", severity: "Critical", status: "In progress" },

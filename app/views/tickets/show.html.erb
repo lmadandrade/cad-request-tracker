@@ -48,7 +48,7 @@
             <%= text_field_tag :reason, nil, class: "form-control", placeholder: "Reason for rejecting", required: true, aria: { label: "Reason for rejecting" } %>
             <%= submit_tag "Reject", class: "btn btn-outline-danger" %>
           <% end %>
-        <% elsif @ticket.status == "Needs info" %>
+        <% elsif @ticket.status == "Pending" %>
           <%= button_to "Reply received", reply_ticket_path(@ticket), method: :patch, class: "btn btn-success w-100" %>
         <% end %>
 

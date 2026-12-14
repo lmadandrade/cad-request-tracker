@@ -9,7 +9,7 @@ module TicketsHelper
   SEVERITY_COLOURS = { "Low" => "success", "Normal" => "secondary", "High" => "warning", "Critical" => "danger" }
 
   # follows a ticket from new (blue) to finished (green or dark)
-  STATUS_COLOURS = { "Open" => "info", "In progress" => "primary", "Needs info" => "warning", "Resolved" => "success", "Rejected" => "dark" }
+  STATUS_COLOURS = { "Open" => "info", "In progress" => "primary", "Pending" => "warning", "Resolved" => "success", "Rejected" => "dark" }
 
   # traffic light for the deadline, paused and closed stay quiet
   DEADLINE_COLOURS = { "On track" => "success", "At risk" => "warning", "Overdue" => "danger", "Paused" => "secondary", "Closed" => "dark" }

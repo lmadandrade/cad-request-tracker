@@ -10,9 +10,18 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_151630) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_151817) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "messages", force: :cascade do |t|
+    t.bigint "ticket_id", null: false
+    t.string "author"
+    t.text "body"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ticket_id"], name: "index_messages_on_ticket_id"
+  end
 
   create_table "status_changes", force: :cascade do |t|
     t.bigint "ticket_id", null: false
@@ -36,5 +45,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_151630) do
     t.datetime "updated_at", null: false
   end
 
+  add_foreign_key "messages", "tickets"
   add_foreign_key "status_changes", "tickets"
 end

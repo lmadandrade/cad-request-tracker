@@ -149,4 +149,28 @@ class TicketFlowTest < ActionDispatch::IntegrationTest
     assert_select ".avatar", "LA"
     assert_select "#owner", /Lucas Andrade/
   end
+
+  test "reviewer messages show the name of who claimed, or Reviewer" do
+    ticket = tickets(:two)
+    ticket.messages.create!(author: "Reviewer", body: "Looking into it")
+
+    get ticket_path(ticket)
+    assert_select "#conversation strong", "Reviewer"
+
+    ticket.update!(assignee: "Lucas Andrade")
+    get ticket_path(ticket)
+    assert_select "#conversation strong", "Lucas Andrade"
+  end
+
+  test "putting a ticket back to Open removes the claimer" do
+    ticket = tickets(:two)
+    ticket.update!(assignee: "Lucas Andrade")
+
+    patch change_status_ticket_path(ticket), params: { status: "Open" }
+    follow_redirect!
+
+    assert_nil ticket.reload.assignee
+    assert_select "#owner", false
+    assert_select "button", "Claim"
+  end
 end

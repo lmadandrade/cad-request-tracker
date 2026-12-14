@@ -7,14 +7,14 @@
       <%# the reviewer is on the right in blue, the requester on the left in grey %>
       <div class="d-flex mb-3 <%= "justify-content-end" if message.author == "Reviewer" %>">
         <div class="bubble <%= message.author.downcase %>">
-          <div class="small text-muted mb-1"><strong><%= message.author %></strong> &middot; <%= message.created_at.strftime("%d/%m/%Y %H:%M") %></div>
+          <div class="small text-muted mb-1"><strong><%= (message.author == "Reviewer" && @ticket.assignee.presence) || message.author %></strong> &middot; <%= message.created_at.strftime("%d/%m/%Y %H:%M") %></div>
           <%= simple_format message.body, {}, wrapper_tag: "div" %>
         </div>
       </div>
     <% end %>
 
     <%# replying needs the ticket to be claimed first %>
-    <% if @ticket.status != "Open" %>
+<% if @ticket.claimed? %>
       <%= form_with model: [ @ticket, Message.new ] do |form| %>
         <%= form.text_area :body, class: "form-control mb-2", rows: 3, placeholder: "Write a reply...", required: true, aria: { label: "Reply" } %>
         <div class="d-flex justify-content-between align-items-center">

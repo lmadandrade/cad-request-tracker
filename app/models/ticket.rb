@@ -68,9 +68,15 @@ class Ticket < ApplicationRecord
     [ "Resolved", "Rejected" ].include?(status)
   end
 
+  # an Open ticket has nobody on it, any other status means somebody claimed it
+  def claimed?
+    status != "Open"
+  end
+
+
   # claiming saves who is working on it and starts the work
   def claim(name)
-    return false unless status == "Open" && name.present?
+    return false if claimed? || name.blank?
 
     self.assignee = name.strip
     change_status("In progress")
@@ -83,6 +89,8 @@ class Ticket < ApplicationRecord
     return false if new_status == "Rejected" && reason.blank?
 
     old_status = status
+    # back to Open means its free for someone else
+    self.assignee = nil if new_status == "Open"
     return false unless update(status: new_status)
 
     observers.each { |observer| observer.status_changed(self, old_status, reason) }

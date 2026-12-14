@@ -22,5 +22,7 @@ demo_tickets = [
 demo_tickets.each do |details|
   Ticket.find_or_create_by!(title: details[:title]) do |ticket|
     ticket.assign_attributes(details)
+    # everything past Open has somebody working on it
+    ticket.assignee = "Lucas Andrade" unless ticket.status == "Open"
   end
 end

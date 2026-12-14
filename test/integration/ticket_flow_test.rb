@@ -110,4 +110,18 @@ class TicketFlowTest < ActionDispatch::IntegrationTest
 
     assert_select ".alert-danger"
   end
+
+  test "an open ticket has a claim button and no status dropdown" do
+    get ticket_path(tickets(:one))
+
+    assert_select "button", "Claim"
+    assert_select "select#status", false
+  end
+
+  test "a claimed ticket shows the status dropdown" do
+    get ticket_path(tickets(:two))
+
+    assert_select "select#status"
+    assert_select "button", { text: "Claim", count: 0 }
+  end
 end

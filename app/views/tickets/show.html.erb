@@ -15,6 +15,10 @@
     <div class="card mb-3">
       <div class="card-header"><h2 class="h6 mb-0">Status</h2></div>
       <div class="card-body d-grid gap-2">
+              <%# an open ticket has to be claimed before its status can be changed %>
+        <% if @ticket.status == "Open" %>
+          <%= button_to "Claim", change_status_ticket_path(@ticket, status: "In progress"), method: :patch, class: "btn btn-success w-100" %>
+        <% else %>
         <%# the reject_reason javascript shows the reason box when Rejected is picked %>
         <%= form_with url: change_status_ticket_path(@ticket), method: :patch, class: "d-grid gap-2", data: { controller: "reject-reason", reject_reason_current_value: @ticket.status } do %>
           <%= select_tag :status, options_for_select(Ticket::STATUSES, @ticket.status), class: "form-select", aria: { label: "Status" }, data: { reject_reason_target: "select", action: "reject-reason#toggle" } %>
@@ -25,6 +29,7 @@
           </div>
 
           <%= submit_tag "Update status", class: "btn btn-primary", data: { reject_reason_target: "button" } %>
+        <% end %>
         <% end %>
 
         <hr class="my-2">

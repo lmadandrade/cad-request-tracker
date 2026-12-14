@@ -64,3 +64,6 @@ end
 
 # my own gem that works out ticket due dates in working hours (lives in gems/deadline_clock)
 gem "deadline_clock", path: "gems/deadline_clock"
+
+# use the same ruby version as .ruby-version when the app is deployed
+ruby file: ".ruby-version"

@@ -1,16 +1,10 @@
 Rails.application.routes.draw do
-    resources :tickets do
-    # one address for each status button, they change data so they use patch
+  resources :tickets do
     # replying adds a message to one ticket
     resources :messages, only: :create
 
-    member do
-      patch :claim
-      patch :ask_for_info
-      patch :reply
-      patch :resolve
-      patch :reject
-    end
+    # the status dropdown sends its choice here
+    patch :change_status, on: :member
   end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

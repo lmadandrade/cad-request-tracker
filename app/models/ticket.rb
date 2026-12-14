@@ -1,5 +1,5 @@
 # Ticket
-# Version 1.5 - 14/12/2026 - Lucas Andrade
+# Version 1.6 - 14/12/2026 - Lucas Andrade
 #
 # A ticket is a request or escalation an employee raises for a department
 # the rules below stop incomplete or misspelled tickets being saved
@@ -56,37 +56,12 @@ class Ticket < ApplicationRecord
 
     # Paused is only a label for now, the due date doesnt move yet
     return "Paused" if status == "Pending"
-    return "Closed" if [ "Resolved", "Rejected" ].include?(status)
+    return "Closed" if closed?
 
     DeadlineClock.status(created_at, HOURS_BY_SEVERITY.fetch(severity), now)
   end
 
-  # the moves a ticket can make
-  # each one returns false if the move isnt allowed, and nothing changes
-  def claim
-    move_to("In progress", from: "Open")
-  end
-  # waiting on the employee, the deadline shows Paused meanwhile
-  def ask_for_info
-    move_to("Pending", from: "In progress")
-  end
-
-  def reply
-    move_to("In progress", from: "Pending")
-  end
-
-  def resolve
-    move_to("Resolved", from: "In progress")
-  end
-
-  # rejecting always needs a reason
-  def reject(reason)
-    return false if reason.blank?
-
-    move_to("Rejected", from: "In progress", reason: reason)
-  end
-
-    def closed?
+  def closed?
     [ "Resolved", "Rejected" ].include?(status)
   end
 
@@ -100,6 +75,9 @@ class Ticket < ApplicationRecord
     return false unless update(status: new_status)
 
     observers.each { |observer| observer.status_changed(self, old_status, reason) }
+
+    # the requester should see why, so the reason goes in the conversation too
+    messages.create!(author: "Reviewer", body: reason) if new_status == "Rejected"
     true
   end
 
@@ -113,14 +91,5 @@ class Ticket < ApplicationRecord
   # the history writer is always subscribed
   def observers
     @observers ||= [ StatusHistory.new ]
-  end
-
-  # only changes the status when the ticket is where I expect it to be
-  def move_to(new_status, from:, reason: nil)
-    return false unless status == from
-    return false unless update(status: new_status)
-
-    observers.each { |observer| observer.status_changed(self, from, reason) }
-    true
   end
 end

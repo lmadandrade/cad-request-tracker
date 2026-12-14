@@ -1,5 +1,5 @@
 # Ticket
-# Version 1.3 - 03/12/2026 - Lucas Andrade
+# Version 1.4 - 14/12/2026 - Lucas Andrade
 #
 # A ticket is a request or escalation an employee raises for a department
 # the rules below stop incomplete or misspelled tickets being saved
@@ -54,5 +54,32 @@ class Ticket < ApplicationRecord
     return "Closed" if [ "Resolved", "Rejected" ].include?(status)
 
     DeadlineClock.status(created_at, HOURS_BY_SEVERITY.fetch(severity), now)
+  end
+
+
+  # the moves a ticket can make
+  # each one returns false if the move isnt allowed, and nothing changes
+  def claim
+    move_to("In progress", from: "Open")
+  end
+
+  def resolve
+    move_to("Resolved", from: "In progress")
+  end
+
+  # rejecting always needs a reason
+  def reject(reason)
+    return false if reason.blank?
+
+    move_to("Rejected", from: "In progress")
+  end
+
+  private
+
+  # only changes the status when the ticket is where I expect it to be
+  def move_to(new_status, from:)
+    return false unless status == from
+
+    update(status: new_status)
   end
 end

@@ -1,5 +1,14 @@
 Rails.application.routes.draw do
-  resources :tickets
+    resources :tickets do
+    # one address for each status button, they change data so they use patch
+    member do
+      patch :claim
+      patch :ask_for_info
+      patch :reply
+      patch :resolve
+      patch :reject
+    end
+  end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

@@ -46,13 +46,5 @@
     </div>
   </div>
 
-  <%# status only shows when editing, new tickets are always Open (set in the model) %>
-  <% if ticket.persisted? %>
-    <div class="mb-3">
-      <%= form.label :status, class: "form-label" %>
-      <%= form.select :status, Ticket::STATUSES, {}, class: "form-select" %>
-    </div>
-  <% end %>
-
   <%= form.submit class: "btn btn-primary" %>
 <% end %>

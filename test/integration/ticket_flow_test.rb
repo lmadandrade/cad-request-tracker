@@ -93,4 +93,25 @@ class TicketFlowTest < ActionDispatch::IntegrationTest
     assert_select "td", tickets(:one).title
     assert_select "td", { text: tickets(:two).title, count: 0 }
   end
+
+  test "sending a reply shows it in the conversation" do
+    ticket = tickets(:two)
+
+    post ticket_messages_path(ticket), params: { message: { author: "Reviewer", body: "Which folder do you need?" } }
+    follow_redirect!
+
+    assert_select "#conversation", /Which folder do you need/
+    assert_select ".card-header span", "Pending"
+  end
+
+  test "an empty reply shows an error" do
+    ticket = tickets(:two)
+
+    assert_no_difference "Message.count" do
+      post ticket_messages_path(ticket), params: { message: { author: "Reviewer", body: "" } }
+    end
+    follow_redirect!
+
+    assert_select ".alert-danger"
+  end
 end

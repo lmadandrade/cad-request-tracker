@@ -64,6 +64,14 @@ class Ticket < ApplicationRecord
   def claim
     move_to("In progress", from: "Open")
   end
+  # waiting on the employee, the deadline shows Paused meanwhile
+  def ask_for_info
+    move_to("Needs info", from: "In progress")
+  end
+
+  def reply
+    move_to("In progress", from: "Needs info")
+  end
 
   def resolve
     move_to("Resolved", from: "In progress")

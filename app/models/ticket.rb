@@ -1,10 +1,13 @@
 # Ticket
-# Version 1.4 - 14/12/2026 - Lucas Andrade
+# Version 1.5 - 14/12/2026 - Lucas Andrade
 #
 # A ticket is a request or escalation an employee raises for a department
 # the rules below stop incomplete or misspelled tickets being saved
 
 class Ticket < ApplicationRecord
+  # one line for every status change, deleted together with the ticket
+  has_many :status_changes, dependent: :destroy
+
   # every new ticket starts as Open, status only changes after its created
   attribute :status, :string, default: "Open"
 
@@ -56,7 +59,6 @@ class Ticket < ApplicationRecord
     DeadlineClock.status(created_at, HOURS_BY_SEVERITY.fetch(severity), now)
   end
 
-
   # the moves a ticket can make
   # each one returns false if the move isnt allowed, and nothing changes
   def claim
@@ -71,15 +73,27 @@ class Ticket < ApplicationRecord
   def reject(reason)
     return false if reason.blank?
 
-    move_to("Rejected", from: "In progress")
+    move_to("Rejected", from: "In progress", reason: reason)
+  end
+
+  # Observer pattern: anything in this list gets told when the status changes
+  def add_observer(observer)
+    observers << observer
   end
 
   private
 
-  # only changes the status when the ticket is where I expect it to be
-  def move_to(new_status, from:)
-    return false unless status == from
+  # the history writer is always subscribed
+  def observers
+    @observers ||= [ StatusHistory.new ]
+  end
 
-    update(status: new_status)
+  # only changes the status when the ticket is where I expect it to be
+  def move_to(new_status, from:, reason: nil)
+    return false unless status == from
+    return false unless update(status: new_status)
+
+    observers.each { |observer| observer.status_changed(self, from, reason) }
+    true
   end
 end

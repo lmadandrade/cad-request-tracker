@@ -8,7 +8,8 @@
 <div class="row g-3">
   <div class="col-lg-8">
     <%= render @ticket %>
-    <%= render "conversation" %>
+       <%# nothing to talk about until its claimed, unless it was reopened %>
+    <%= render "conversation" if @ticket.status != "Open" || @ticket.messages.any? %>
   </div>
 
   <div class="col-lg-4">

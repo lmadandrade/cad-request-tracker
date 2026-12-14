@@ -124,4 +124,21 @@ class TicketFlowTest < ActionDispatch::IntegrationTest
     assert_select "select#status"
     assert_select "button", { text: "Claim", count: 0 }
   end
+
+  test "an unclaimed ticket has no conversation box" do
+    get ticket_path(tickets(:one))
+
+    assert_select "#conversation", false
+  end
+
+  test "a reopened ticket shows the messages but no reply box" do
+    ticket = tickets(:two)
+    ticket.update!(status: "Resolved")
+    ticket.messages.create!(author: "Requester", body: "It stopped working again")
+
+    get ticket_path(ticket)
+
+    assert_select "#conversation", /stopped working again/
+    assert_select "#conversation textarea", false
+  end
 end

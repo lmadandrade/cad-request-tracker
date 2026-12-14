@@ -1,5 +1,5 @@
-<%# Ticket list page / Version 1.3 - 03/12/2026 - Lucas Andrade %>
-<%# home page of the app, every ticket in a table with coloured badges so you can see whats urgent at a glance %>
+<%# Ticket list page / Version 1.4 - 14/12/2026 - Lucas Andrade %>
+<%# home page of the app, a few totals on top and then every ticket in a table %>
 <% content_for :title, "Tickets" %>
 
 <%# page title on the left, new ticket button on the right %>
@@ -8,46 +8,61 @@
   <%= link_to "New ticket", new_ticket_path, class: "btn btn-primary" %>
 </div>
 
-<%# if theres no tickets yet show a message instead of an empty table %>
+<%# quick totals so a reviewer sees what needs attention %>
+<div class="row g-3 mb-4">
+  <%= render "stat", label: "Open", number: @all_tickets.count { |ticket| ticket.status == "Open" }, colour: "info" %>
+  <%= render "stat", label: "In progress", number: @all_tickets.count { |ticket| ticket.status == "In progress" }, colour: "primary" %>
+  <%= render "stat", label: "At risk", number: @all_tickets.count { |ticket| ticket.deadline_status == "At risk" }, colour: "warning" %>
+  <%= render "stat", label: "Overdue", number: @all_tickets.count { |ticket| ticket.deadline_status == "Overdue" }, colour: "danger" %>
+</div>
+
+<%# filter buttons, the chosen status goes in the address as ?status=Open %>
+<ul class="nav nav-pills mb-3">
+  <li class="nav-item">
+    <%= link_to "All", tickets_path, class: "nav-link #{"active" if params[:status].blank?}" %>
+  </li>
+  <% Ticket::STATUSES.each do |status| %>
+    <li class="nav-item">
+      <%= link_to status, tickets_path(status: status), class: "nav-link #{"active" if params[:status] == status}" %>
+    </li>
+  <% end %>
+</ul>
+
+<%# if theres nothing to show say so instead of an empty table %>
 <% if @tickets.empty? %>
-  <p class="text-muted">No tickets yet. Click New ticket to raise one.</p>
+  <p class="text-muted">No tickets to show here.</p>
 <% else %>
-  <%# table-responsive lets the table scroll sideways on a phone instead of squashing %>
-  <div class="table-responsive">
-    <table class="table table-hover align-middle" id="tickets">
-      <thead class="table-light">
-        <tr>
-          <th>Title</th>
-          <th>Type</th>
-          <th>Department</th>
-          <th>Severity</th>
-          <th>Status</th>
-          <th>Raised</th>
-          <th>Due</th>
-          <th>Deadline</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <% @tickets.each do |ticket| %>
-          <tr id="<%= dom_id ticket %>">
-            <td><%= ticket.title %></td>
-            <%# type is saved lowercase so i capitalise it for showing %>
-            <td><%= ticket.ticket_type.capitalize %></td>
-            <td><%= ticket.department %></td>
-            <%# badge colours come from the helper so list and detail page match %>
-            <td><span class="<%= severity_badge_class(ticket.severity) %>"><%= ticket.severity %></span></td>
-            <td><span class="<%= status_badge_class(ticket.status) %>"><%= ticket.status %></span></td>
-            <%# created_at is filled in by rails when the ticket is saved, shown as day/month/year %>
-            <td><%= ticket.created_at.strftime("%d/%m/%Y") %></td>
-            <%# due date comes from my deadline_clock gem, it only counts working hours so the time matters too %>
-            <td><%= ticket.due_at.strftime("%d/%m/%Y %H:%M") %></td>
-            <%# on track, at risk, overdue, paused or closed %>
-            <td><span class="<%= deadline_badge_class(ticket.deadline_status) %>"><%= ticket.deadline_status %></span></td>
-            <td class="text-end"><%= link_to "View", ticket, class: "btn btn-sm btn-outline-secondary" %></td>
+  <div class="card">
+    <%# table-responsive lets the table scroll sideways on a phone instead of squashing %>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0" id="tickets">
+        <thead>
+          <tr>
+            <th class="ps-3">Title</th>
+            <th>Department</th>
+            <th>Severity</th>
+            <th>Status</th>
+            <th>Due</th>
+            <th>Deadline</th>
           </tr>
-        <% end %>
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          <% @tickets.each do |ticket| %>
+            <tr id="<%= dom_id ticket %>">
+              <%# the title is the link to the ticket %>
+              <td class="ps-3 py-3"><%= link_to ticket.title, ticket, class: "fw-semibold text-decoration-none" %></td>
+              <%# type is saved lowercase so i capitalise it for showing %>
+              <td><%= ticket.department %><div class="small text-muted"><%= ticket.ticket_type.capitalize %></div></td>
+              <%# badge colours come from the helper so list and detail page match %>
+              <td><span class="<%= severity_badge_class(ticket.severity) %>"><%= ticket.severity %></span></td>
+              <td><span class="<%= status_badge_class(ticket.status) %>"><%= ticket.status %></span></td>
+              <%# due date comes from my deadline_clock gem %>
+              <td class="text-nowrap"><%= ticket.due_at.strftime("%d/%m/%Y %H:%M") %></td>
+              <td><span class="<%= deadline_badge_class(ticket.deadline_status) %>"><%= ticket.deadline_status %></span></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
   </div>
 <% end %>

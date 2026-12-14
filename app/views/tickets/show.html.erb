@@ -1,50 +1,63 @@
-<%# Ticket detail page / Version 1.2 - 14/12/2026 - Lucas Andrade %>
-<%# one ticket with its details, the status buttons and the history %>
+<%# Ticket detail page / Version 1.3 - 14/12/2026 - Lucas Andrade %>
+<%# details and history on the left, the things you can do on the right %>
 <% content_for :title, @ticket.title %>
 
-<%= render @ticket %>
+<%= link_to "Back to tickets", tickets_path, class: "d-inline-block mb-3 text-decoration-none" %>
 
-<%# only the buttons that make sense for the current status are shown %>
-<div class="d-flex flex-wrap gap-2 mb-3">
-  <% if @ticket.status == "Open" %>
-    <%= button_to "Claim", claim_ticket_path(@ticket), method: :patch, class: "btn btn-success" %>
-  <% elsif @ticket.status == "In progress" %>
-    <%= button_to "Resolve", resolve_ticket_path(@ticket), method: :patch, class: "btn btn-success" %>
-    <%= button_to "Ask for information", ask_for_info_ticket_path(@ticket), method: :patch, class: "btn btn-warning" %>
-  <% elsif @ticket.status == "Needs info" %>
-    <%= button_to "Reply received", reply_ticket_path(@ticket), method: :patch, class: "btn btn-success" %>
-  <% end %>
-</div>
+<%# two columns on a laptop, on a phone the actions drop under the details %>
+<div class="row g-3">
+  <div class="col-lg-8">
+    <%= render @ticket %>
 
-<%# rejecting needs a reason, so its a small form instead of a button %>
-<% if @ticket.status == "In progress" %>
-  <%= form_with url: reject_ticket_path(@ticket), method: :patch, class: "input-group mb-3" do %>
-    <%= text_field_tag :reason, nil, class: "form-control", placeholder: "Reason for rejecting", required: true, aria: { label: "Reason for rejecting" } %>
-    <%= submit_tag "Reject", class: "btn btn-danger" %>
-  <% end %>
-<% end %>
-
-<%# one line for every status change, oldest first %>
-<% if @ticket.status_changes.any? %>
-  <div class="card mb-3">
-    <div class="card-header">History</div>
-    <ul id="history" class="list-group list-group-flush">
-      <% @ticket.status_changes.order(:created_at).each do |change| %>
-        <li class="list-group-item">
-          <%= change.created_at.strftime("%d/%m/%Y at %H:%M") %>:
-          <%= change.from_status %> to <strong><%= change.to_status %></strong>
-          <% if change.reason.present? %>
-            <div class="text-muted">Reason: <%= change.reason %></div>
+    <%# one line for every status change, oldest first %>
+    <% if @ticket.status_changes.any? %>
+      <div class="card">
+        <div class="card-header"><h2 class="h6 mb-0">History</h2></div>
+        <ul id="history" class="list-group list-group-flush">
+          <% @ticket.status_changes.order(:created_at).each do |change| %>
+            <li class="list-group-item d-flex gap-3 py-3">
+              <span class="text-muted small text-nowrap"><%= change.created_at.strftime("%d/%m/%Y %H:%M") %></span>
+              <div>
+                <span class="<%= status_badge_class(change.from_status) %>"><%= change.from_status %></span>
+                &rarr;
+                <span class="<%= status_badge_class(change.to_status) %>"><%= change.to_status %></span>
+                <% if change.reason.present? %>
+                  <div class="text-muted small mt-1">Reason: <%= change.reason %></div>
+                <% end %>
+              </div>
+            </li>
           <% end %>
-        </li>
-      <% end %>
-    </ul>
+        </ul>
+      </div>
+    <% end %>
   </div>
-<% end %>
 
-<%# delete asks first so nobody loses a ticket by clicking the wrong button %>
-<div class="d-flex gap-2">
-  <%= link_to "Edit", edit_ticket_path(@ticket), class: "btn btn-primary" %>
-  <%= link_to "Back to tickets", tickets_path, class: "btn btn-outline-secondary" %>
-  <%= button_to "Delete", @ticket, method: :delete, class: "btn btn-outline-danger", form: { data: { turbo_confirm: "Delete this ticket? This cant be undone." } } %>
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><h2 class="h6 mb-0">Actions</h2></div>
+      <div class="card-body d-grid gap-2">
+        <%# only the buttons that make sense for the current status are shown %>
+        <% if @ticket.status == "Open" %>
+          <%= button_to "Claim", claim_ticket_path(@ticket), method: :patch, class: "btn btn-success w-100" %>
+        <% elsif @ticket.status == "In progress" %>
+          <%= button_to "Resolve", resolve_ticket_path(@ticket), method: :patch, class: "btn btn-success w-100" %>
+          <%= button_to "Ask for information", ask_for_info_ticket_path(@ticket), method: :patch, class: "btn btn-warning w-100" %>
+
+          <%# rejecting needs a reason, so its a small form instead of a button %>
+          <%= form_with url: reject_ticket_path(@ticket), method: :patch, class: "input-group" do %>
+            <%= text_field_tag :reason, nil, class: "form-control", placeholder: "Reason for rejecting", required: true, aria: { label: "Reason for rejecting" } %>
+            <%= submit_tag "Reject", class: "btn btn-outline-danger" %>
+          <% end %>
+        <% elsif @ticket.status == "Needs info" %>
+          <%= button_to "Reply received", reply_ticket_path(@ticket), method: :patch, class: "btn btn-success w-100" %>
+        <% end %>
+
+        <hr class="my-2">
+
+        <%= link_to "Edit", edit_ticket_path(@ticket), class: "btn btn-outline-primary" %>
+        <%# delete asks first so nobody loses a ticket by clicking the wrong button %>
+        <%= button_to "Delete", @ticket, method: :delete, class: "btn btn-link text-danger w-100", form: { data: { turbo_confirm: "Delete this ticket? This cant be undone." } } %>
+      </div>
+    </div>
+  </div>
 </div>

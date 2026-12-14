@@ -185,4 +185,22 @@ class TicketTest < ActiveSupport::TestCase
     assert_not ticket.reject("")
     assert_equal "In progress", ticket.reload.status
   end
+
+  # the reviewer can wait for the employee, and the reply sends it back
+  test "a ticket in progress can ask for more information" do
+    ticket = tickets(:two)
+    assert ticket.ask_for_info
+    assert_equal "Needs info", ticket.reload.status
+  end
+
+  test "replying moves a Needs info ticket back to In progress" do
+    ticket = tickets(:two)
+    ticket.ask_for_info
+    assert ticket.reply
+    assert_equal "In progress", ticket.reload.status
+  end
+
+  test "cant reply to a ticket that isnt waiting for information" do
+    assert_not tickets(:one).reply
+  end
 end

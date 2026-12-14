@@ -39,7 +39,10 @@ class Ticket < ApplicationRecord
   validates :ticket_type, inclusion: { in: TICKET_TYPES }
   validates :department, inclusion: { in: DEPARTMENTS }
   validates :severity, inclusion: { in: SEVERITIES }
-  validates :status, inclusion: { in: STATUSES }
+    validates :status, inclusion: { in: STATUSES }
+
+  # the name of whoever claimed it, there are no logins so they type it
+  validates :assignee, length: { maximum: 50 }
 
   # asks my deadline_clock gem when the ticket is due
   # the clock starts when the ticket was created, so an unsaved ticket has no due date yet
@@ -63,6 +66,14 @@ class Ticket < ApplicationRecord
 
   def closed?
     [ "Resolved", "Rejected" ].include?(status)
+  end
+
+  # claiming saves who is working on it and starts the work
+  def claim(name)
+    return false unless status == "Open" && name.present?
+
+    self.assignee = name.strip
+    change_status("In progress")
   end
 
   # moves to any status, the history gets written by the observer

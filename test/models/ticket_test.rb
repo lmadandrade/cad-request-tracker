@@ -146,4 +146,21 @@ class TicketTest < ActiveSupport::TestCase
     now = Time.zone.local(2026, 11, 26, 11, 0)
     assert_equal "Overdue", normal_ticket("In progress").deadline_status(now)
   end
+
+  test "claiming an open ticket saves the name and starts it" do
+    ticket = tickets(:one)
+
+    assert ticket.claim("Lucas Andrade")
+    assert_equal "In progress", ticket.reload.status
+    assert_equal "Lucas Andrade", ticket.assignee
+  end
+
+  test "claiming without a name is refused" do
+    assert_not tickets(:one).claim("")
+    assert_equal "Open", tickets(:one).reload.status
+  end
+
+  test "only an open ticket can be claimed" do
+    assert_not tickets(:two).claim("Lucas Andrade")
+  end
 end

@@ -4,8 +4,7 @@
 # the pages and buttons for tickets
 
 class TicketsController < ApplicationController
-    before_action :set_ticket, only: %i[ show edit update destroy change_status ]
-
+      before_action :set_ticket, only: %i[ show edit update destroy change_status claim ]
   # GET /tickets or /tickets.json
   def index
     # the totals always count everything, only the table gets filtered
@@ -64,6 +63,15 @@ class TicketsController < ApplicationController
       format.json { head :no_content }
     end
   end
+  # claiming needs a name so the ticket shows who has it
+  def claim
+    if @ticket.claim(params[:name])
+      redirect_to @ticket, notice: "Ticket claimed.", status: :see_other
+    else
+      redirect_to @ticket, alert: "Type your name to claim the ticket.", status: :see_other
+    end
+  end
+
 
   # the status dropdown, the model decides if the change is ok
   def change_status

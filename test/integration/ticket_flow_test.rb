@@ -141,4 +141,12 @@ class TicketFlowTest < ActionDispatch::IntegrationTest
     assert_select "#conversation", /stopped working again/
     assert_select "#conversation textarea", false
   end
+
+  test "claiming a ticket shows who has it" do
+    patch claim_ticket_path(tickets(:one)), params: { name: "Lucas Andrade" }
+    follow_redirect!
+
+    assert_select ".avatar", "LA"
+    assert_select "#owner", /Lucas Andrade/
+  end
 end

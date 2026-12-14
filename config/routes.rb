@@ -5,6 +5,7 @@ Rails.application.routes.draw do
 
     # the status dropdown sends its choice here
     patch :change_status, on: :member
+    patch :claim, on: :member
   end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

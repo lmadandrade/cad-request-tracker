@@ -26,4 +26,9 @@ module TicketsHelper
   def deadline_badge_class(deadline_status)
     "badge text-bg-#{DEADLINE_COLOURS.fetch(deadline_status, "light")}"
   end
+
+  # "Lucas Andrade" becomes LA, for the little circle on the ticket page
+  def initials(name)
+    name.split.first(2).map { |word| word[0] }.join.upcase
+  end
 end

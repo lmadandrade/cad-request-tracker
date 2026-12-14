@@ -53,4 +53,8 @@ class TicketsHelperTest < ActionView::TestCase
   test "closed deadline gets a dark badge" do
     assert_equal "badge text-bg-dark", deadline_badge_class("Closed")
   end
+
+  test "initials come from the first two names" do
+    assert_equal "LA", initials("lucas andrade")
+  end
 end

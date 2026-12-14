@@ -8,7 +8,10 @@ class TicketsController < ApplicationController
 
   # GET /tickets or /tickets.json
   def index
-    @tickets = Ticket.all
+    # the totals always count everything, only the table gets filtered
+    @all_tickets = Ticket.all
+    @tickets = @all_tickets
+    @tickets = @all_tickets.where(status: params[:status]) if params[:status].present?
   end
 
   # GET /tickets/1 or /tickets/1.json

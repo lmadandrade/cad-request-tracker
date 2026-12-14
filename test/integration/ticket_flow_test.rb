@@ -1,5 +1,5 @@
 # TicketFlowTest
-# Version 1.0 - 03/12/2026 - Lucas Andrade
+# Version 1.1 - 14/12/2026 - Lucas Andrade
 #
 # integration tests, these go through the app like a user would
 # going from page to page and checking what shows on screen
@@ -44,17 +44,45 @@ class TicketFlowTest < ActionDispatch::IntegrationTest
     assert_select ".alert-danger li", "Title can't be blank"
   end
 
-  test "resolving a ticket closes its deadline" do
-    ticket = tickets(:one)
+    test "resolving a ticket closes its deadline" do
+    ticket = tickets(:two)
 
-    get edit_ticket_path(ticket)
-    assert_response :success
+    get ticket_path(ticket)
+    assert_select "button", "Resolve"
 
-    patch ticket_path(ticket), params: { ticket: { status: "Resolved" } }
+    patch resolve_ticket_path(ticket)
     follow_redirect!
 
-    assert_select ".alert-success", /successfully updated/
+    assert_select ".alert-success", /updated/
     assert_select ".card-header span", "Resolved"
     assert_select "dd span", "Closed"
+  end
+
+  test "claim, ask for information and reply all show in the history" do
+    ticket = tickets(:one)
+
+    patch claim_ticket_path(ticket)
+    patch ask_for_info_ticket_path(ticket)
+    patch reply_ticket_path(ticket)
+    follow_redirect!
+
+    assert_select ".card-header span", "In progress"
+    assert_select "#history li", 3
+  end
+
+  test "rejecting without a reason shows an error" do
+    ticket = tickets(:two)
+
+    patch reject_ticket_path(ticket), params: { reason: "" }
+    follow_redirect!
+
+    assert_select ".alert-danger"
+    assert_select ".card-header span", "In progress"
+  end
+
+  # status only changes through the buttons now
+  test "the edit page has no status dropdown" do
+    get edit_ticket_path(tickets(:one))
+    assert_select "select[name='ticket[status]']", false
   end
 end

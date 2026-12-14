@@ -1,5 +1,5 @@
 # TicketFlowTest
-# Version 1.1 - 14/12/2026 - Lucas Andrade
+# Version 1.2 - 14/12/2026 - Lucas Andrade
 #
 # integration tests, these go through the app like a user would
 # going from page to page and checking what shows on screen
@@ -44,13 +44,10 @@ class TicketFlowTest < ActionDispatch::IntegrationTest
     assert_select ".alert-danger li", "Title can't be blank"
   end
 
-    test "resolving a ticket closes its deadline" do
+  test "resolving a ticket closes its deadline" do
     ticket = tickets(:two)
 
-    get ticket_path(ticket)
-    assert_select "button", "Resolve"
-
-    patch resolve_ticket_path(ticket)
+    patch change_status_ticket_path(ticket), params: { status: "Resolved" }
     follow_redirect!
 
     assert_select ".alert-success", /updated/
@@ -58,29 +55,28 @@ class TicketFlowTest < ActionDispatch::IntegrationTest
     assert_select "dd span", "Closed"
   end
 
-  test "claim, ask for information and reply all show in the history" do
+  test "status changes show in the history" do
     ticket = tickets(:one)
 
-    patch claim_ticket_path(ticket)
-    patch ask_for_info_ticket_path(ticket)
-    patch reply_ticket_path(ticket)
+    patch change_status_ticket_path(ticket), params: { status: "In progress" }
+    patch change_status_ticket_path(ticket), params: { status: "Pending" }
     follow_redirect!
 
-    assert_select ".card-header span", "In progress"
-    assert_select "#history li", 3
+    assert_select ".card-header span", "Pending"
+    assert_select "#history li", 2
   end
 
   test "rejecting without a reason shows an error" do
     ticket = tickets(:two)
 
-    patch reject_ticket_path(ticket), params: { reason: "" }
+    patch change_status_ticket_path(ticket), params: { status: "Rejected", reason: "" }
     follow_redirect!
 
     assert_select ".alert-danger"
     assert_select ".card-header span", "In progress"
   end
 
-  # status only changes through the buttons now
+  # status is changed from the ticket page, not the edit form
   test "the edit page has no status dropdown" do
     get edit_ticket_path(tickets(:one))
     assert_select "select[name='ticket[status]']", false

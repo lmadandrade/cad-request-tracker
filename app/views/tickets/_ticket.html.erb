@@ -1,4 +1,4 @@
-<%# Ticket details partial / Version 1.3 - 03/12/2026 - Lucas Andrade %>
+<%# Ticket details partial / Version 1.4 - 15/12/2026 - Lucas Andrade %>
 <%# all the info about one ticket inside a bootstrap card, the detail page renders this %>
 <div id="<%= dom_id ticket %>" class="card mb-3">
   <%# title on the left, status badge on the right so you see where the ticket is straight away %>
@@ -23,6 +23,10 @@
 
       <dt class="col-sm-3">Severity</dt>
       <dd class="col-sm-9"><span class="<%= severity_badge_class(ticket.severity) %>"><%= ticket.severity %></span></dd>
+
+      <%# who raised it, older tickets have no name so they show a dash %>
+      <dt class="col-sm-3">Submitted by</dt>
+      <dd class="col-sm-9"><%= ticket.submitted_by.presence || "-" %></dd>
 
       <%# both dates are filled in by rails automatically %>
       <dt class="col-sm-3">Raised</dt>

@@ -1,5 +1,6 @@
-<%# Ticket detail page / Version 1.5 - 14/12/2026 - Lucas Andrade %>
+<%# Ticket detail page / Version 1.6 - 15/12/2026 - Lucas Andrade %>
 <%# details and conversation on the left, status and history on the right %>
+<%# a requester can see the status but only a reviewer gets the claim, status and delete controls %>
 <% content_for :title, @ticket.title %>
 
 <%= link_to "Back to tickets", tickets_path, class: "d-inline-block mb-3 text-decoration-none" %>
@@ -9,49 +10,59 @@
   <div class="col-lg-8">
     <%= render @ticket %>
     <%# nothing to talk about until its claimed, unless it was reopened %>
-<%= render "conversation" if @ticket.claimed? || @ticket.messages.any? %>
+    <%= render "conversation" if @ticket.claimed? || @ticket.messages.any? %>
   </div>
 
   <div class="col-lg-4">
     <div class="card mb-3">
-      <div class="card-header"><h2 class="h6 mb-0">Status</h2></div>
+      <div class="card-header"><h2 class="h6 mb-0"><%= reviewer? ? "Status" : "Your ticket" %></h2></div>
       <div class="card-body d-grid gap-2">
-        <%# an open ticket has to be claimed before its status can be changed %>
-        <% if !@ticket.claimed? %>
-          <%= form_with url: claim_ticket_path(@ticket), method: :patch, class: "d-grid gap-2" do %>
-            <%= text_field_tag :name, nil, class: "form-control", placeholder: "Your name", required: true, maxlength: 50, aria: { label: "Your name" } %>
-            <%= button_tag "Claim", class: "btn btn-success" %>
-          <% end %>
-        <% else %>
-          <%# who has it, shown as their initials in a circle %>
-          <% if @ticket.assignee.present? %>
-            <div id="owner" class="d-flex align-items-center gap-2 mb-2">
-              <span class="avatar"><%= initials(@ticket.assignee) %></span>
-              <div>
-                <div class="small text-muted">Claimed by</div>
-                <%= @ticket.assignee %>
+        <% if reviewer? %>
+          <%# an open ticket has to be claimed before its status can be changed %>
+          <% if !@ticket.claimed? %>
+            <%# the name was already asked in the role menu, so if we have it the reviewer just clicks Claim %>
+            <%= form_with url: claim_ticket_path(@ticket), method: :patch, class: "d-grid gap-2" do %>
+              <% if current_name.present? %>
+                <%= hidden_field_tag :name, current_name %>
+              <% else %>
+                <%= text_field_tag :name, nil, class: "form-control", placeholder: "Your name", required: true, maxlength: 50, aria: { label: "Your name" } %>
+              <% end %>
+              <%= button_tag "Claim", class: "btn btn-success" %>
+            <% end %>
+          <% else %>
+            <%# who has it, shown as their initials in a circle %>
+            <% if @ticket.assignee.present? %>
+              <div id="owner" class="d-flex align-items-center gap-2 mb-2">
+                <span class="avatar"><%= initials(@ticket.assignee) %></span>
+                <div>
+                  <div class="small text-muted">Claimed by</div>
+                  <%= @ticket.assignee %>
+                </div>
               </div>
-            </div>
+            <% end %>
+
+            <%# the reject_reason javascript shows the reason box when Rejected is picked %>
+            <%= form_with url: change_status_ticket_path(@ticket), method: :patch, class: "d-grid gap-2", data: { controller: "reject-reason", reject_reason_current_value: @ticket.status } do %>
+              <%= select_tag :status, options_for_select(Ticket::STATUSES, @ticket.status), class: "form-select", aria: { label: "Status" }, data: { reject_reason_target: "select", action: "reject-reason#toggle" } %>
+
+              <div class="d-none" data-reject-reason-target="box">
+                <%= label_tag :reason, "Reason for rejecting (sent to the requester)", class: "form-label small" %>
+                <%= text_area_tag :reason, nil, class: "form-control", rows: 3, data: { reject_reason_target: "text" } %>
+              </div>
+
+              <%= submit_tag "Update status", class: "btn btn-primary", data: { reject_reason_target: "button" } %>
+            <% end %>
           <% end %>
 
-          <%# the reject_reason javascript shows the reason box when Rejected is picked %>
-          <%= form_with url: change_status_ticket_path(@ticket), method: :patch, class: "d-grid gap-2", data: { controller: "reject-reason", reject_reason_current_value: @ticket.status } do %>
-            <%= select_tag :status, options_for_select(Ticket::STATUSES, @ticket.status), class: "form-select", aria: { label: "Status" }, data: { reject_reason_target: "select", action: "reject-reason#toggle" } %>
-
-            <div class="d-none" data-reject-reason-target="box">
-              <%= label_tag :reason, "Reason for rejecting (sent to the requester)", class: "form-label small" %>
-              <%= text_area_tag :reason, nil, class: "form-control", rows: 3, data: { reject_reason_target: "text" } %>
-            </div>
-
-            <%= submit_tag "Update status", class: "btn btn-primary", data: { reject_reason_target: "button" } %>
-          <% end %>
+          <hr class="my-2">
         <% end %>
 
-        <hr class="my-2">
-
+        <%# both roles can edit, the edit form has no status field %>
         <%= link_to "Edit", edit_ticket_path(@ticket), class: "btn btn-outline-primary" %>
-        <%# delete asks first so nobody loses a ticket by clicking the wrong button %>
-        <%= button_to "Delete", @ticket, method: :delete, class: "btn btn-link text-danger w-100", form: { data: { turbo_confirm: "Delete this ticket? This cant be undone." } } %>
+        <% if reviewer? %>
+          <%# delete asks first so nobody loses a ticket by clicking the wrong button %>
+          <%= button_to "Delete", @ticket, method: :delete, class: "btn btn-link text-danger w-100", form: { data: { turbo_confirm: "Delete this ticket? This cant be undone." } } %>
+        <% end %>
       </div>
     </div>
 

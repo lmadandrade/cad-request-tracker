@@ -4,17 +4,19 @@
 
 <%# page title on the left, new ticket button on the right %>
 <div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 mb-0">Tickets</h1>
+  <h1 class="h3 mb-0"><%= requester? ? "My tickets" : "Tickets" %></h1>
   <%= link_to "New ticket", new_ticket_path, class: "btn btn-primary" %>
 </div>
 
-<%# quick totals so a reviewer sees what needs attention %>
+<%# quick totals so a reviewer sees what needs attention, a requester doesnt get the dashboard %>
+<% if reviewer? %>
 <div class="row g-3 mb-4">
   <%= render "stat", label: "Open", number: @all_tickets.count { |ticket| ticket.status == "Open" }, colour: "info" %>
   <%= render "stat", label: "In progress", number: @all_tickets.count { |ticket| ticket.status == "In progress" }, colour: "primary" %>
   <%= render "stat", label: "At risk", number: @all_tickets.count { |ticket| ticket.deadline_status == "At risk" }, colour: "warning" %>
   <%= render "stat", label: "Overdue", number: @all_tickets.count { |ticket| ticket.deadline_status == "Overdue" }, colour: "danger" %>
 </div>
+<% end %>
 
 <%# filter buttons, the chosen status goes in the address as ?status=Open %>
 <ul class="nav nav-pills mb-3">
@@ -50,7 +52,13 @@
           <% @tickets.each do |ticket| %>
             <tr id="<%= dom_id ticket %>">
               <%# the title is the link to the ticket %>
-              <td class="ps-3 py-3"><%= link_to ticket.title, ticket, class: "fw-semibold text-decoration-none" %></td>
+              <td class="ps-3 py-3">
+                <%= link_to ticket.title, ticket, class: "fw-semibold text-decoration-none" %>
+                <%# who raised it, older tickets have no name %>
+                <% if ticket.submitted_by.present? %>
+                  <div class="small text-muted">Submitted by <%= ticket.submitted_by %></div>
+                <% end %>
+              </td>
               <%# type is saved lowercase so i capitalise it for showing %>
               <td><%= ticket.department %><div class="small text-muted"><%= ticket.ticket_type.capitalize %></div></td>
               <%# badge colours come from the helper so list and detail page match %>

@@ -1,14 +1,21 @@
 # TicketsController
-# Version 1.2 - 14/12/2026 - Lucas Andrade
+# Version 1.3 - 15/12/2026 - Lucas Andrade
 #
 # the pages and buttons for tickets
+# a requester only gets their own tickets, only a reviewer can claim, change the status or delete
 
 class TicketsController < ApplicationController
-      before_action :set_ticket, only: %i[ show edit update destroy change_status claim ]
+  before_action :set_ticket, only: %i[ show edit update destroy change_status claim ]
+  # these three are reviewer only, a requester gets sent back with a message
+  before_action :reviewers_only, only: %i[ destroy change_status claim ]
+  # a requester can only open and edit what they submitted themselves
+  before_action :own_ticket_only, only: %i[ show edit update ]
+
   # GET /tickets or /tickets.json
   def index
+    # a requester only sees their own tickets, a reviewer sees everything
+    @all_tickets = requester? ? Ticket.where(submitted_by: current_name) : Ticket.all
     # the totals always count everything, only the table gets filtered
-    @all_tickets = Ticket.all
     @tickets = @all_tickets
     @tickets = @all_tickets.where(status: params[:status]) if params[:status].present?
   end
@@ -29,6 +36,8 @@ class TicketsController < ApplicationController
   # POST /tickets or /tickets.json
   def create
     @ticket = Ticket.new(ticket_params)
+    # name comes from the role menu, reviewer with no name is just Reviewer
+    @ticket.submitted_by = current_name.presence || "Reviewer"
 
     respond_to do |format|
       if @ticket.save
@@ -63,6 +72,7 @@ class TicketsController < ApplicationController
       format.json { head :no_content }
     end
   end
+
   # claiming needs a name so the ticket shows who has it
   def claim
     if @ticket.claim(params[:name])
@@ -71,7 +81,6 @@ class TicketsController < ApplicationController
       redirect_to @ticket, alert: "Type your name to claim the ticket.", status: :see_other
     end
   end
-
 
   # the status dropdown, the model decides if the change is ok
   def change_status
@@ -82,11 +91,17 @@ class TicketsController < ApplicationController
     end
   end
 
-
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_ticket
       @ticket = Ticket.find(params.expect(:id))
+    end
+
+    # requester cant open someone elses ticket, even by typing the address in
+    def own_ticket_only
+      return if reviewer? || @ticket.submitted_by == current_name
+
+      redirect_to tickets_path, alert: "You can only see tickets you submitted."
     end
 
     # status isnt in this list on purpose, it only changes through the buttons

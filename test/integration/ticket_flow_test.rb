@@ -31,7 +31,7 @@ class TicketFlowTest < ActionDispatch::IntegrationTest
 
     # and it shows up on the list
     get tickets_path
-    assert_select "td", "Screen is cracked"
+    assert_select "td a", "Screen is cracked"
   end
 
   test "a ticket with no title shows an error and isnt saved" do
@@ -86,8 +86,8 @@ class TicketFlowTest < ActionDispatch::IntegrationTest
   test "the list can be filtered by status" do
     get tickets_path(status: "Open")
 
-    assert_select "td", tickets(:one).title
-    assert_select "td", { text: tickets(:two).title, count: 0 }
+    assert_select "td a", tickets(:one).title
+    assert_select "td a", { text: tickets(:two).title, count: 0 }
   end
 
   test "sending a reply shows it in the conversation" do

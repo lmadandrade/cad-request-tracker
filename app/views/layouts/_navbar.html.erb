@@ -1,4 +1,4 @@
-<%# Navbar partial / Version 1.1 - 15/11/2026 - Lucas Andrade %>
+<%# Navbar partial / Version 1.2 - 15/12/2026 - Lucas Andrade %>
 <%# top menu on every page, kept in its own file so the layout doesnt get too long %>
 <nav class="navbar navbar-expand-md navbar-dark bg-dark">
   <div class="container">
@@ -8,9 +8,32 @@
       <span class="navbar-toggler-icon"></span>
     </button>
     <div class="collapse navbar-collapse" id="mainNav">
-      <ul class="navbar-nav ms-auto">
-        <li class="nav-item"><%= link_to "All tickets", tickets_path, class: "nav-link" %></li>
+      <ul class="navbar-nav ms-auto align-items-md-center">
+        <%# a requester only sees their own tickets, so the link says that %>
+        <li class="nav-item"><%= link_to (requester? ? "My tickets" : "All tickets"), tickets_path, class: "nav-link" %></li>
         <li class="nav-item"><%= link_to "New ticket", new_ticket_path, class: "nav-link" %></li>
+        <%# the role menu, no real login so anyone can switch. its in a plain box so it looks separate from the rest of the menu %>
+        <li class="nav-item dropdown border border-secondary rounded px-2 ms-md-3">
+          <a class="nav-link dropdown-toggle" href="#" id="roleMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <%= current_name.present? ? "#{current_role.capitalize}: #{current_name}" : "Reviewer" %>
+          </a>
+          <div class="dropdown-menu dropdown-menu-end p-3" aria-labelledby="roleMenu" style="min-width: 260px;">
+            <%# small disclaimer so nobody thinks this is a real login %>
+            <p class="small text-muted mb-2">For testing only, not a real login.</p>
+            <%= form_with url: role_path, method: :patch do |form| %>
+              <div class="mb-2">
+                <%= form.label :role, "Role", class: "form-label" %>
+                <%= form.select :role, [ [ "Reviewer", "reviewer" ], [ "Requester", "requester" ] ], { selected: current_role }, class: "form-select" %>
+              </div>
+              <div class="mb-2">
+                <%# only used when the role is requester %>
+                <%= form.label :name, "Name", class: "form-label" %>
+                <%= form.text_field :name, value: current_name, class: "form-control", maxlength: 50 %>
+              </div>
+              <%= form.submit "Switch", class: "btn btn-primary btn-sm" %>
+            <% end %>
+          </div>
+        </li>
       </ul>
     </div>
   </div>

@@ -7,6 +7,9 @@ Rails.application.routes.draw do
     patch :change_status, on: :member
     patch :claim, on: :member
   end
+
+  # the role menu in the navbar sends the picked role (and name) here
+  patch "role", to: "roles#update", as: :role
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

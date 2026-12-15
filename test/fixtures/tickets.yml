@@ -10,6 +10,7 @@ one:
   category: Hardware
   severity: High
   status: Open
+  submitted_by: Lucas
 
 two:
   title: Overtime missing from October payslip
@@ -19,3 +20,4 @@ two:
   category: Payroll
   severity: Normal
   status: In progress
+  submitted_by: Aoife Murphy

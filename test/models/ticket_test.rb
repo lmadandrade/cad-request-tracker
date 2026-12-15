@@ -1,5 +1,5 @@
 # TicketTest
-# Version 1.4 - 14/12/2026 - Lucas Andrade
+# Version 1.5 - 15/12/2026 - Lucas Andrade
 #
 # Unit tests for the Ticket model. Each test breaks one field on a
 # valid ticket and checks the model refuses it, so bad data never
@@ -162,5 +162,29 @@ class TicketTest < ActiveSupport::TestCase
 
   test "only an open ticket can be claimed" do
     assert_not tickets(:two).claim("Lucas Andrade")
+  end
+
+  # who submitted a ticket is needed when its created
+  test "a new ticket needs a submitted by name" do
+    ticket = Ticket.new(title: "Printer jam", description: "Paper stuck again", ticket_type: "request", department: "IT", category: "Hardware", severity: "Low")
+    assert_not ticket.valid?
+    assert ticket.errors[:submitted_by].any?
+
+    ticket.submitted_by = "Lucas"
+    assert ticket.valid?
+  end
+
+  test "submitted by cannot be longer than 50 characters" do
+    ticket = Ticket.new(title: "Printer jam", description: "Paper stuck again", ticket_type: "request", department: "IT", category: "Hardware", severity: "Low", submitted_by: "a" * 51)
+    assert_not ticket.valid?
+    assert ticket.errors[:submitted_by].any?
+  end
+
+  # the old tickets dont have a name, they should still be editable
+  test "a ticket saved without a name can still be updated" do
+    ticket = tickets(:one)
+    ticket.update_column(:submitted_by, nil)
+    ticket.title = "Laptop still wont turn on"
+    assert ticket.valid?
   end
 end

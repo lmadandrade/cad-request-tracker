@@ -1,5 +1,5 @@
 # Ticket
-# Version 1.6 - 14/12/2026 - Lucas Andrade
+# Version 1.7 - 15/12/2026 - Lucas Andrade
 #
 # A ticket is a request or escalation an employee raises for a department
 # the rules below stop incomplete or misspelled tickets being saved
@@ -43,6 +43,10 @@ class Ticket < ApplicationRecord
 
   # the name of whoever claimed it, there are no logins so they type it
   validates :assignee, length: { maximum: 50 }
+
+  # who submitted the ticket, comes from the role menu
+  # only checked on create so the old tickets with no name can still be edited
+  validates :submitted_by, presence: true, length: { maximum: 50 }, on: :create
 
   # asks my deadline_clock gem when the ticket is due
   # the clock starts when the ticket was created, so an unsaved ticket has no due date yet

@@ -77,6 +77,10 @@
               <span class="<%= status_badge_class(change.from_status) %>"><%= change.from_status %></span>
               &rarr;
               <span class="<%= status_badge_class(change.to_status) %>"><%= change.to_status %></span>
+              <%# the reason is only filled in when a ticket was rejected %>
+              <% if change.reason.present? %>
+                <div class="mt-1 text-muted">Reason: <%= change.reason %></div>
+              <% end %>
             </li>
           <% end %>
         </ul>

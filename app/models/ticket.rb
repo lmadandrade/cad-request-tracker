@@ -36,9 +36,9 @@ class Ticket < ApplicationRecord
   # these must match one of the lists above, so a typo is refused
   # an empty value isnt in the list either, so this makes them required
 
-  validates :ticket_type, inclusion: { in: TICKET_TYPES }
-  validates :department, inclusion: { in: DEPARTMENTS }
-  validates :severity, inclusion: { in: SEVERITIES }
+  validates :ticket_type, inclusion: { in: TICKET_TYPES, message: "must be chosen" }
+  validates :department, inclusion: { in: DEPARTMENTS, message: "must be chosen" }
+  validates :severity, inclusion: { in: SEVERITIES, message: "must be chosen" }
     validates :status, inclusion: { in: STATUSES }
 
   # the name of whoever claimed it, there are no logins so they type it

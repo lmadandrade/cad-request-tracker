@@ -14,7 +14,7 @@ class TicketsController < ApplicationController
   # GET /tickets or /tickets.json
   def index
     # a requester only sees their own tickets, a reviewer sees everything
-    @all_tickets = requester? ? Ticket.where(submitted_by: current_name) : Ticket.all
+    @all_tickets = (requester? ? Ticket.where(submitted_by: current_name) : Ticket.all).order(created_at: :desc)
     # the totals always count everything, only the table gets filtered
     @tickets = @all_tickets
     @tickets = @all_tickets.where(status: params[:status]) if params[:status].present?
